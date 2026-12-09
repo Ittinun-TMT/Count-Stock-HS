@@ -128,7 +128,7 @@ main{padding-block:26px 80px}.view{display:none}.view.on{display:block;animation
  <nav class="wrap steps" role="tablist" id="tabs" hidden>
   <button class="step" role="tab" data-v="merge"><i>1</i><span>ทะเบียน &amp; นำเข้า<small>Excel ตั้งต้น · ประวัติ</small></span></button>
   <button class="step" role="tab" data-v="compare"><i>2</i><span>เทียบ SAP<small>By Bundle · MB52</small></span></button>
-  <button class="step" role="tab" data-v="users"><i>3</i><span>พนักงาน<small>เพิ่ม / แก้ไขรายชื่อ</small></span></button>
+  <button class="step" role="tab" data-v="users"><i>3</i><span>ตั้งค่า<small>ประตู · เหตุผล · พนักงาน</small></span></button>
   <button class="step" role="tab" data-v="scan"><i>4</i><span>หน้ายิงนับ<small>ตรวจกองแบบพนักงาน</small></span></button>
  </nav>
 </header>
@@ -180,23 +180,55 @@ main{padding-block:26px 80px}.view{display:none}.view.on{display:block;animation
 details.rmv{margin-top:12px;border-top:1px dashed var(--ln);padding-top:10px}details.rmv summary{cursor:pointer;color:var(--mut);min-height:36px}
 .reasons{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.reasons button{min-height:52px;border:1.5px solid var(--ln);border-radius:12px;background:var(--card);cursor:pointer;font-size:15px;padding:4px 8px}.reasons button.on{border-color:var(--org);background:var(--orgsoft)}
 </style>
+<style>
+.doors{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:14px}
+.door{position:relative;text-align:left;border:1.5px solid var(--ln);background:#fff;border-radius:20px;padding:18px 18px 16px;cursor:pointer;box-shadow:var(--shadow);transition:transform .2s,border-color .2s,box-shadow .2s;animation:fadeUp .45s both;min-height:150px;display:flex;flex-direction:column;gap:8px}
+.door:hover,.door:focus-visible{transform:translateY(-3px);border-color:var(--org);box-shadow:0 12px 28px rgba(255,106,5,.15)}
+.door .dl{font-size:13px;color:var(--mut)}.door .dn{font-size:40px;font-weight:600;line-height:1;color:var(--navy)}.door .dn small{font-size:14px;font-weight:400;color:var(--mut);margin-inline-start:6px}
+.door .dm{font-size:14px;color:var(--mut);margin-top:auto}.door .dm b{color:var(--ink)}
+.door .go{position:absolute;right:16px;top:18px;width:36px;height:36px;border-radius:50%;background:var(--orgsoft);color:var(--org);display:grid;place-items:center;font-size:18px;transition:transform .2s}.door:hover .go{transform:translateX(4px);background:var(--org);color:#fff}
+.door.done{border-color:color-mix(in srgb,var(--ok) 45%,transparent)}.door.done .go{background:#dff1e8;color:var(--ok)}
+.crumb{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}.crumb h2{font-size:clamp(24px,3vw,30px)}.crumb h2 small{font-size:14px;color:var(--mut);font-weight:300;margin-inline-start:8px}
+.back{min-height:42px;padding:0 14px}
+.pback{display:none}
+@media(max-width:900px){#pileStep.open .tilecard{display:none}#pileStep:not(.open) #pileBox{display:none}.pback{display:inline-flex}
+ .tiles{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));grid-auto-columns:auto;overflow:visible;max-height:none}.tile{min-height:84px}.tile b{font-size:24px}}
+.camgo{width:100%;min-height:64px;font-size:19px;margin-bottom:12px;gap:12px;box-shadow:0 10px 24px rgba(255,106,5,.25)}.camgo svg{flex:none}
+.cam{position:fixed;inset:0;z-index:20;background:#0b1216;display:flex;flex-direction:column}
+.cam-top{background:#fff;display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--ln)}.cam-top b{flex:1;font-size:17px}
+.cam-view{position:relative;flex:1;overflow:hidden}.cam-view video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam-frame{position:absolute;left:50%;top:46%;width:min(70vw,320px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:18px;box-shadow:0 0 0 100vmax rgba(0,0,0,.45)}
+.cam-frame::before{content:"";position:absolute;inset:0;border-radius:18px;padding:4px;background:linear-gradient(var(--org),var(--org)) top left/34px 4px no-repeat,linear-gradient(var(--org),var(--org)) top left/4px 34px no-repeat,linear-gradient(var(--org),var(--org)) top right/34px 4px no-repeat,linear-gradient(var(--org),var(--org)) top right/4px 34px no-repeat,linear-gradient(var(--org),var(--org)) bottom left/34px 4px no-repeat,linear-gradient(var(--org),var(--org)) bottom left/4px 34px no-repeat,linear-gradient(var(--org),var(--org)) bottom right/34px 4px no-repeat,linear-gradient(var(--org),var(--org)) bottom right/4px 34px no-repeat}
+.cam-frame .laser{left:8%;right:8%}
+.cam-frame.hit{animation:camhit .5s}@keyframes camhit{0%{box-shadow:0 0 0 100vmax rgba(23,138,95,.55)}100%{box-shadow:0 0 0 100vmax rgba(0,0,0,.45)}}
+.cam-bot{background:#fff;padding:14px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--ln);display:grid;gap:8px}
+.cam-msg{font-size:16px;text-align:center;min-height:1.6em}.cam-msg.ok{color:var(--ok)}.cam-msg.bad{color:var(--bad)}
+.cam-last{font-size:13px;color:var(--mut);text-align:center}
+</style>
 <section class="view" id="v-scan" role="tabpanel">
- <div class="sec-h"><div><h2>ตรวจกองประจำวัน</h2><p>ของที่ยังอยู่ไม่ต้องทำอะไร · ของที่หายไปกด <b style="color:var(--bad)">ลบ</b> · ของใหม่ยิง QR เพิ่ม · จบกองกด “ตรวจกองนี้เสร็จ”</p></div></div>
- <div class="meta">
-  <label class="f">คลัง / Location<input id="loc" list="locList" autocomplete="off"><datalist id="locList"></datalist></label>
-  <label class="f">วันที่ตรวจ<input id="dayTxt" readonly tabindex="-1"></label>
+ <div id="doorStep">
+  <div class="sec-h"><div><h2>เลือกประตู</h2><p>เลือกประตูที่จะตรวจ · <span class="dayTxt"></span></p></div></div>
+  <div class="doors" id="doors"></div>
  </div>
- <div class="day-grid">
-  <div class="card">
-   <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h3 style="font-size:18px">กองใน <span id="locTxt"></span></h3><span id="progTxt" style="font-size:14px;color:var(--mut)"></span></div>
-   <div class="prog"><i id="progBar"></i></div>
-   <div style="display:flex;gap:12px;font-size:12px;color:var(--mut);flex-wrap:wrap"><span><b style="color:var(--ok)">✓</b> ตรวจแล้ววันนี้</span><span><b style="color:var(--org)">●</b> มีเปลี่ยนแปลงวันนี้</span></div>
-   <div class="tiles" id="tiles"></div>
-   <div class="addp"><input id="newPile" type="number" min="1" inputmode="numeric" placeholder="เลขกองใหม่"><button class="btn" id="addPile">+ เพิ่มกอง</button></div>
+ <div id="pileStep" hidden>
+  <div class="crumb"><button class="btn back" id="backDoor" type="button">← เปลี่ยนประตู</button><h2>ประตู <span id="locTxt" style="color:var(--org)"></span><small class="dayTxt"></small></h2></div>
+  <div class="day-grid">
+   <div class="card tilecard">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h3 style="font-size:18px">เลือกกอง</h3><span id="progTxt" style="font-size:14px;color:var(--mut)"></span></div>
+    <div class="prog"><i id="progBar"></i></div>
+    <div style="display:flex;gap:12px;font-size:12px;color:var(--mut);flex-wrap:wrap"><span><b style="color:var(--ok)">✓</b> ตรวจแล้ววันนี้</span><span><b style="color:var(--org)">●</b> มีเปลี่ยนแปลงวันนี้</span></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="addp"><input id="newPile" type="number" min="1" inputmode="numeric" placeholder="เลขกองใหม่"><button class="btn" id="addPile">+ เพิ่มกอง</button></div>
+   </div>
+   <div class="card" id="pileBox"></div>
   </div>
-  <div class="card" id="pileBox"></div>
  </div>
 </section>
+<div class="cam" id="cam" hidden role="dialog" aria-label="สแกน QR ด้วยกล้อง">
+ <div class="cam-top"><b id="camTitle">สแกน QR</b><button class="btn" id="camX" type="button">ปิดกล้อง</button></div>
+ <div class="cam-view"><video id="camV" playsinline muted autoplay></video><div class="cam-frame" id="camFrame"><div class="laser"></div></div></div>
+ <div class="cam-bot"><div class="cam-msg" id="camMsg">กำลังเปิดกล้อง…</div><div class="cam-last" id="camLast"></div></div>
+</div>
 
 <!-- ======================= ทะเบียน ======================= -->
 <style>
@@ -214,10 +246,10 @@ details.rmv{margin-top:12px;border-top:1px dashed var(--ln);padding-top:10px}det
 .more{display:flex;margin:14px auto 0}
 </style>
 <section class="view" id="v-merge" role="tabpanel">
- <div class="sec-h"><div><h2>ทะเบียนสต็อก &amp; นำเข้า Excel</h2><p>นำเข้าไฟล์ใบนับเดิมเป็นข้อมูลตั้งต้น (A1 = Location · A = กอง · B = ข้อความ QR · C = จำนวน) HU ที่มีในทะเบียนแล้วจะถูกข้าม</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="demoX" hidden>โหลดตัวอย่าง toey_B4 (เมื่อวาน)</button><button class="btn ghost" id="resetAll" hidden>รีเซ็ตข้อมูลทดลอง</button></div></div>
+ <div class="sec-h"><div><h2>ทะเบียนสต็อก &amp; นำเข้า Excel</h2><p>นำเข้าไฟล์ใบนับเดิมเป็นข้อมูลตั้งต้น (A1 = ประตู · A = กอง · B = ข้อความ QR · C = จำนวน) HU ที่มีในทะเบียนแล้วจะถูกข้าม</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="demoX" hidden>โหลดตัวอย่าง toey_B4 (เมื่อวาน)</button><button class="btn ghost" id="resetAll" hidden>รีเซ็ตข้อมูลทดลอง</button></div></div>
  <label class="drop" id="drop"><input type="file" id="xf" accept=".xlsx,.xls,.csv" multiple>
   <svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true"><rect x="10" y="6" width="34" height="42" rx="5" fill="#0c3843"/><path d="M17 18h20M17 25h20M17 32h12" stroke="#ffffff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/><circle cx="41" cy="40" r="10" fill="#ff6a05"/><path d="M41 45v-9m-4 4l4-4 4 4" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
-  <div style="font-size:18px;font-weight:500;margin-top:6px">ลากไฟล์ Excel มาวาง หรือคลิกเพื่อเลือก</div><div style="color:var(--mut);font-size:14px">.xlsx / .xls · เลือกได้หลายไฟล์ (ไฟล์ละ 1 Location)</div>
+  <div style="font-size:18px;font-weight:500;margin-top:6px">ลากไฟล์ Excel มาวาง หรือคลิกเพื่อเลือก</div><div style="color:var(--mut);font-size:14px">.xlsx / .xls · เลือกได้หลายไฟล์ (ไฟล์ละ 1 ประตู)</div>
  </label>
  <div class="files" id="files"></div>
  <div class="kpis" id="mK"></div>
@@ -251,7 +283,7 @@ details.rmv{margin-top:12px;border-top:1px dashed var(--ln);padding-top:10px}det
  <div class="card">
   <div class="src"><svg class="ico" viewBox="0 0 54 54" aria-hidden="true"><rect x="4" y="8" width="46" height="38" rx="8" fill="#0c3843"/><text x="27" y="32" text-anchor="middle" font-family="Kanit" font-size="14" font-weight="600" fill="#ff6a05">SAP</text></svg><div id="sapInfo" style="flex:1">ยังไม่ได้โหลดข้อมูล SAP</div></div>
   <div class="filters">
-   <label class="f">Location ในทะเบียน<select id="locF"><option value="">ทั้งหมด</option></select></label>
+   <label class="f">ประตู<select id="locF"><option value="">ทั้งหมด</option></select></label>
    <label class="f">Storage Location (SAP)<select id="slocF"><option value="">ทั้งหมด</option></select></label>
    <label class="f">ยอมรับส่วนต่าง ± (แผ่น)<input id="tol" type="number" min="0" step="1" value="0"></label>
   </div>
@@ -276,8 +308,24 @@ details.rmv{margin-top:12px;border-top:1px dashed var(--ln);padding-top:10px}det
 .act{display:flex;gap:6px;justify-content:flex-end}.act button{min-height:38px;padding:0 12px;font-size:14px}
 .ug{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:520px){.ug{grid-template-columns:1fr}}
 </style>
+<style>
+.taglist{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.tag{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--ln);border-radius:12px;padding:6px 6px 6px 14px;background:#fff;animation:pop .3s}
+.tag b{font-size:18px}.tag small{color:var(--mut);font-size:12px}.tag button{border:0;background:var(--sf);border-radius:8px;width:32px;height:32px;cursor:pointer;color:var(--mut)}.tag button:hover{background:#fde3e1;color:var(--bad)}
+.rlist{display:grid;gap:8px;margin:12px 0}.rlist .tag{justify-content:space-between}
+.set-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.set-h h3{font-size:20px}.set-h p{margin:0;color:var(--mut);font-size:14px}
+</style>
 <section class="view" id="v-users" role="tabpanel">
- <div class="sec-h"><div><h2>รายชื่อพนักงาน</h2><p>เก็บในชีต User · G4–G7 = Office (ทะเบียน / SAP / พนักงาน) · G0–G3 = หน้ายิงนับ</p></div><button class="btn pri" id="addUser">+ เพิ่มพนักงาน</button></div>
+ <div class="sec-h"><div><h2>ตั้งค่าระบบ</h2><p>ทุกการตั้งค่าอยู่ที่นี่ (เฉพาะ G4 ขึ้นไป) · บันทึกลงชีต Settings และ User ทันที</p></div></div>
+ <div class="two">
+  <div class="card"><div class="set-h"><h3>ประตู</h3><p>พนักงานนับต้องเลือกประตูก่อนเข้าหน้ากอง</p></div>
+   <div class="taglist" id="setDoors"></div>
+   <div class="addp"><input id="newDoor" placeholder="ชื่อประตู เช่น B5" autocomplete="off"><button class="btn pri" id="addDoor" type="button">+ เพิ่มประตู</button></div></div>
+  <div class="card"><div class="set-h"><h3>เหตุผลการลบ</h3><p>ตัวเลือกตอนพนักงานกดลบของออกจากกอง</p></div>
+   <div class="rlist" id="setReasons"></div>
+   <div class="addp"><input id="newReason" placeholder="เหตุผลใหม่" autocomplete="off"><button class="btn pri" id="addReason" type="button">+ เพิ่ม</button></div></div>
+ </div>
+ <div class="sec-h" style="margin-top:8px"><div><h2 style="font-size:24px">รายชื่อพนักงาน</h2><p>ชีต User · G4–G7 = Office · G0–G3 = หน้ายิงนับ</p></div><button class="btn pri" id="addUser">+ เพิ่มพนักงาน</button></div>
  <div class="kpis" id="uK"></div>
  <div class="card">
   <div class="tools"><input id="uq" placeholder="ค้นหารหัส / ชื่อ / ตำแหน่ง"><select id="uLv"><option value="">ทุก Level</option><option value="office">Office (G4–G7)</option><option value="staff">หน้ายิงนับ (G0–G3)</option></select></div>
@@ -403,13 +451,13 @@ $('#lgForm').addEventListener('submit',async e=>{e.preventDefault();const id=$('
   catch(x){err.textContent=x.code==='BAD_KEY'||x.code==='BAD_RESPONSE'?'ระบบยังไม่พร้อมใช้งาน กรุณาแจ้ง Office':x.message;const f=$('#lgForm');f.classList.remove('err-shake');void f.offsetWidth;f.classList.add('err-shake');$('#lgId').select()}
   finally{b.disabled=false;b.textContent='เข้าสู่ระบบ'}});
 $$('[data-demo]').forEach(b=>b.onclick=()=>{$('#lgId').value=b.dataset.demo;$('#lgForm').requestSubmit()});
-function enter(u){S.me={id:u.id,name:u.name,pos:u.pos||'',dept:u.dept||'',level:u.level};store.set('hsc.me',S.me);$('#lgId').value='';
+function enter(u){S.door=null;S.pile=null;S.pend=null;S.me={id:u.id,name:u.name,pos:u.pos||'',dept:u.dept||'',level:u.level};store.set('hsc.me',S.me);$('#lgId').value='';
   $('#login').hidden=true;$('#app').hidden=false;
   $('#meName').textContent=u.name;$('#meLv').textContent=u.level;$('#meId').textContent=u.id;
   const off=isOffice();$('#tabs').hidden=!off;$('#demoX').hidden=online()||!DEMO.length;$('#resetAll').hidden=online();
-  $('#roleTxt').textContent=off?'Office · ทะเบียน · เทียบ SAP · พนักงาน':'หน้ายิงนับ · '+(u.pos||'พนักงาน');
+  $('#roleTxt').textContent=off?'Office · ทะเบียน · เทียบ SAP · ตั้งค่า':'หน้ายิงนับ · '+(u.pos||'พนักงาน');
   syncState();load().then(()=>show(off?(location.hash.slice(1)||'merge'):'scan'))}
-function logout(){S.me=null;store.del('hsc.me');S.sap=null;S.users=null;$('#app').hidden=true;$('#login').hidden=false;connUI();history.replaceState(null,'',location.pathname);setTimeout(()=>$('#lgId').focus(),50)}
+function logout(){closeCam();S.door=null;S.pile=null;S.me=null;store.del('hsc.me');S.sap=null;S.users=null;$('#app').hidden=true;$('#login').hidden=false;connUI();history.replaceState(null,'',location.pathname);setTimeout(()=>$('#lgId').focus(),50)}
 $('#logout').onclick=()=>{if(S.pending){toast('รอบันทึกให้เสร็จก่อน');return}logout()};
 $('#reload').onclick=()=>{S.sap=null;load().then(()=>{if(S.view==='compare')renderCompare(true);if(S.view==='users')renderUsers(true)})};
 
@@ -430,15 +478,22 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.me&&onl
 setInterval(()=>{if(S.me&&online()&&!document.hidden&&!S.pending&&!S.pend&&!$('#dlg').open&&Date.now()-S.loadedAt>120e3)load(true)},30e3);
 
 /* ============ หน้ายิงนับ ============ */
-const LOC=()=>($('#loc').value.trim().toUpperCase())||S.settings.locs[0]||'B4';
-function fillLocs(){$('#locList').innerHTML=S.settings.locs.map(l=>`<option value="${esc(l)}">`).join('');if(!$('#loc').value)$('#loc').value=store.get('hsc.loc',S.settings.locs[0]||'B4')}
-$('#loc').oninput=()=>{store.set('hsc.loc',$('#loc').value.trim().toUpperCase());S.pile=null;S.pend=null;renderDay()};
-$('#dayTxt').value=today.toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'long',year:'numeric'});
+const LOC=()=>S.door||'';
+function fillLocs(){if(!online()){const st=store.get('hsc.settings.v3',null);if(st)Object.assign(S.settings,st)}}
+$$('.dayTxt').forEach(e=>e.textContent=today.toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'long',year:'numeric'}));
+function doorList(){const set=[...S.settings.locs];return set}
+function renderDoors(){const D=doorList();
+  $('#doors').innerHTML=D.map((d,i)=>{const P=piles(d),done=P.filter(p=>checkedToday(d,p)).length,hu=S.stock.filter(r=>r.st==='A'&&r.loc===d).length,all=P.length&&done===P.length;
+    return`<button class="door${all?' done':''}" data-door="${esc(d)}" style="animation-delay:${i*50}ms"><span class="go">${all?'✓':'→'}</span><span class="dl">ประตู</span><span class="dn">${esc(d)}</span><div class="prog" style="margin:4px 0 0"><i style="width:${P.length?done/P.length*100:0}%"></i></div><span class="dm">ตรวจแล้ว <b>${fmt(done)}/${fmt(P.length)}</b> กอง · <b>${fmt(hu)}</b> HU</span></button>`}).join('')||'<div class="empty">ยังไม่ได้ตั้งค่าประตู · ให้ Office (G4 ขึ้นไป) เพิ่มประตูในแท็บตั้งค่า</div>'}
+$('#doors').addEventListener('click',e=>{const b=e.target.closest('[data-door]');if(!b)return;S.door=b.dataset.door;S.pile=null;S.pend=null;$('#pileStep').classList.remove('open');renderDay();scrollTo({top:0,behavior:'smooth'})});
+$('#backDoor').onclick=()=>{S.door=null;S.pile=null;S.pend=null;closeCam();renderDay();scrollTo({top:0,behavior:'smooth'})};
 function piles(loc){const set=new Set();S.stock.forEach(r=>{if(r.loc===loc&&(r.st==='A'||ymd(r.rmAt||0)===TODAY))set.add(r.pile)});
   S.extra.filter(e=>e.loc===loc).forEach(e=>set.add(e.pile));S.checks.filter(c=>c.loc===loc&&c.date===TODAY).forEach(c=>set.add(c.pile));return[...set].filter(p=>p>0).sort((a,b)=>a-b)}
 const checkedToday=(loc,p)=>S.checks.find(c=>c.date===TODAY&&c.loc===loc&&c.pile===p);
 const changedToday=(loc,p)=>S.log.some(l=>ymd(l.ts)===TODAY&&l.loc===loc&&(+l.pile===p)&&['ADD','DEL','RESTORE','MOVE','QTY'].includes(l.act))||S.stock.some(r=>r.loc===loc&&r.pile===p&&((r.movedAt&&ymd(r.movedAt)===TODAY)||isNewToday(r)));
 function renderDay(){
+  $('#doorStep').hidden=!!S.door;$('#pileStep').hidden=!S.door;
+  if(!S.door){renderDoors();chips();return}
   const loc=LOC();$('#locTxt').textContent=loc;const P=piles(loc);
   if(S.pile==null||!P.includes(S.pile))S.pile=P.find(p=>!checkedToday(loc,p))??P[0]??null;
   const done=P.filter(p=>checkedToday(loc,p)).length;
@@ -447,7 +502,10 @@ function renderDay(){
     return`<button class="tile${checkedToday(loc,p)?' done':''}${changedToday(loc,p)?' chg':''}${p===S.pile?' on':''}" data-p="${p}"><small>กอง</small><b>${p}</b><small>${fmt(n)} รายการ</small></button>`}).join('')||'<div class="empty" style="grid-column:1/-1">ยังไม่มีกองใน '+esc(loc)+'</div>';
   renderPile();chips();
 }
-$('#tiles').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;S.pile=+t.dataset.p;S.pend=null;renderDay();$('#pileBox').scrollIntoView({block:'start',behavior:'smooth'});setTimeout(()=>$('#qr')?.focus({preventScroll:true}),300)});
+const narrow=()=>matchMedia('(max-width:900px)').matches;
+$('#tiles').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;S.pile=+t.dataset.p;S.pend=null;$('#pileStep').classList.add('open');renderDay();
+  if(narrow())scrollTo({top:0});else $('#pileBox').scrollIntoView({block:'start',behavior:'smooth'});if(!narrow())setTimeout(()=>$('#qr')?.focus({preventScroll:true}),300)});
+$('#pileBox').addEventListener('click',e=>{if(e.target.closest('#backPile')){$('#pileStep').classList.remove('open');S.pend=null;closeCam();scrollTo({top:0})}if(e.target.closest('#camBtn'))openCam()});
 $('#addPile').onclick=()=>{const p=Math.round(num($('#newPile').value)||0);if(p<1){$('#newPile').focus();return}const loc=LOC();
   if(!piles(loc).includes(p)){S.extra.push({loc,pile:p});sync('addPile',{loc,pile:p})}S.pile=p;$('#newPile').value='';renderDay();$(`.tile[data-p="${p}"]`)?.classList.add('just')};
 $('#newPile').addEventListener('keydown',e=>{if(e.key==='Enter')$('#addPile').click()});
@@ -462,14 +520,15 @@ function itemRow(r,i){
 }
 function renderPile(){
   const box=$('#pileBox'),loc=LOC(),p=S.pile;
-  if(p==null){box.innerHTML=`<div class="empty"><svg width="70" height="56" viewBox="0 0 70 56"><path d="M8 40l27-11 27 11-27 11z" fill="#e3ecef"/><path d="M8 32l27-11 27 11-27 11z" fill="#3f6f80"/><path d="M8 24l27-11 27 11-27 11z" fill="#0c3843"/><path d="M35 13V4" stroke="#ff6a05" stroke-width="3" stroke-linecap="round"/></svg>ยังไม่มีกองใน ${esc(loc)}<br>${isOffice()?'นำเข้าไฟล์ Excel ในแท็บทะเบียน หรือ':''}เพิ่มเลขกองทางซ้ายแล้วเริ่มยิง QR ได้เลย</div>`;return}
+  if(p==null){box.innerHTML=`<div class="empty"><svg width="70" height="56" viewBox="0 0 70 56"><path d="M8 40l27-11 27 11-27 11z" fill="#e3ecef"/><path d="M8 32l27-11 27 11-27 11z" fill="#3f6f80"/><path d="M8 24l27-11 27 11-27 11z" fill="#0c3843"/><path d="M35 13V4" stroke="#ff6a05" stroke-width="3" stroke-linecap="round"/></svg>ยังไม่มีกองในประตู ${esc(loc)}<br>${isOffice()?'นำเข้าไฟล์ Excel ในแท็บทะเบียน หรือ':''}เพิ่มเลขกองแล้วเริ่มยิง QR ได้เลย</div>`;return}
   const it=S.stock.filter(r=>r.st==='A'&&r.loc===loc&&r.pile===p).sort((a,b)=>isNewToday(b)-isNewToday(a)||a.hu.localeCompare(b.hu));
   const rm=S.stock.filter(r=>r.st==='R'&&r.loc===loc&&r.pile===p&&ymd(r.rmAt)===TODAY);
   const ck=checkedToday(loc,p),pcs=it.reduce((a,r)=>a+(r.qty||0),0),nNew=it.filter(isNewToday).length;
-  box.innerHTML=`<div class="ph"><div class="big"><small>${esc(loc)} · กอง</small>${p}</div>
+  box.innerHTML=`<button class="btn back pback" id="backPile" type="button" style="margin-bottom:12px">← เลือกกองอื่น</button><div class="ph"><div class="big"><small>${esc(loc)} · กอง</small>${p}</div>
     <div class="st"><b>${fmt(it.length)}</b> รายการ · <b>${fmt(pcs)}</b> แผ่น<br>${ck?`<span style="color:var(--ok)">✓ ตรวจแล้ว ${hm(ck.ts)} · ${esc(String(ck.by).replace(/^\d+\s*/,''))}</span>`:'ยังไม่ได้ตรวจวันนี้'}</div></div>
+   <button class="btn pri camgo" id="camBtn" type="button"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>สแกน QR ด้วยกล้อง</button>
    <div class="scanner" id="scanner"><svg class="vf" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14V0h10M90 0h10v14M100 86v14H90M10 100H0V86" stroke="#ff6a05" stroke-width="1.2" fill="none" vector-effect="non-scaling-stroke"/></svg><div class="laser"></div>
-    <label for="qr">ยิง QR ของใหม่เพื่อเพิ่ม (ยิงของเดิมได้ เพื่อยืนยันว่ายังอยู่)</label><input id="qr" placeholder="รอสแกน…" autocomplete="off" enterkeyhint="go">
+    <label for="qr">หรือใช้เครื่องยิง / พิมพ์เลข HU แล้วกด Enter</label><input id="qr" placeholder="รอสแกน…" autocomplete="off" enterkeyhint="go">
     <div class="hint">10 หลักแรก = HU Number${!online()&&DEMO.length?' <button id="tryQR" type="button">ลองยิง QR ตัวอย่าง</button>':''}${!online()&&it.length?'<button id="tryOld" type="button">ลองยิงของเดิม</button>':''}</div></div>
    <div id="pend"></div>
    <div class="legend2"><span>ของที่ยังอยู่ไม่ต้องทำอะไร · กด <b style="color:var(--bad)">ลบ</b> เฉพาะของที่หายไป</span><span style="margin-inline-start:auto">${nNew?`ใหม่ ${fmt(nNew)} `:''}${rm.length?`· ลบ ${fmt(rm.length)}`:''}</span></div>
@@ -496,7 +555,7 @@ function renderPend(){const el=$('#pend');if(!el)return;const q=S.pend;if(!q){el
 function fx(cls){const sc=$('#scanner');if(!sc)return;sc.classList.remove(cls);void sc.offsetWidth;sc.classList.add(cls)}
 const sapIdx=()=>{if(!S.sap)return null;if(!S.sap._m){S.sap._m=new Map(S.sap.bundle.map(b=>[String(b[0]),b]))}return S.sap._m};
 function enrich(r){const m=sapIdx();const b=m&&m.get(r.hu);if(!b)return r;r.mat=r.mat||b[1];r.desc=r.desc||b[2];r.sapBatch=r.sapBatch||b[3];r.rcv=r.rcv||b[5];r.cust=r.cust||b[7];return r}
-function onScan(v){v=String(v||'').trim();if(!v)return;const q=parseQR(v);$('#qr').value='';
+function onScan(v){v=String(v||'').trim();if(!v)return;const q=parseQR(v);if($('#qr'))$('#qr').value='';
   if(!q.ok){fx('err');toast('อ่านไม่ได้: 10 ตัวแรกต้องเป็นตัวเลข');return}
   const loc=LOC(),p=S.pile,r=S.stock.find(x=>x.hu===q.hu),now=Date.now();
   if(r&&r.st==='A'&&r.loc===loc&&r.pile===p){const b=snap();r.seenAt=now;r.seenBy=label();log('SEEN',r);sync('seen',{hu:r.hu},b);fx('flash');renderPile();
@@ -535,6 +594,44 @@ function checkPile(){const loc=LOC(),p=S.pile,it=S.stock.filter(r=>r.st==='A'&&r
   const P=piles(loc),nx=P.find(x=>x>p&&!checkedToday(loc,x))??P.find(x=>!checkedToday(loc,x));
   toast(nx!=null?`ตรวจกอง ${p} เสร็จ · ไปกอง ${nx}`:`ตรวจครบทุกกองใน ${loc} แล้ว`);
   if(nx!=null)S.pile=nx;renderDay();$(`.tile[data-p="${p}"]`)?.classList.add('just');$('#pileBox').scrollIntoView({block:'start',behavior:'smooth'});setTimeout(()=>$('#qr')?.focus({preventScroll:true}),350)}
+
+/* ============ กล้องอ่าน QR ============ */
+let camStream=null,camT=0,camDet=null,camLastHu='',camLastAt=0,camBusy=false;const camCv=document.createElement('canvas');
+const loadScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+function camSay(t,c){const m=$('#camMsg');m.textContent=t;m.className='cam-msg'+(c?' '+c:'')}
+async function openCam(){
+  if(S.pile==null)return;$('#camTitle').textContent='สแกน QR · ประตู '+LOC()+' กอง '+S.pile;$('#camLast').textContent='';$('#cam').hidden=false;camSay('กำลังเปิดกล้อง…');
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){camSay('อุปกรณ์หรือเบราว์เซอร์นี้เปิดกล้องไม่ได้ ใช้ช่องพิมพ์/เครื่องยิงแทน','bad');return}
+  try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false})}
+  catch(e){camSay(e&&e.name==='NotAllowedError'?'ยังไม่ได้อนุญาตให้ใช้กล้อง · กดอนุญาตในเบราว์เซอร์แล้วลองใหม่':'เปิดกล้องไม่ได้ ('+(e&&e.name||'error')+')','bad');return}
+  const v=$('#camV');v.srcObject=camStream;try{await v.play()}catch(e){}
+  if(!camDet&&'BarcodeDetector' in window){try{const f=await BarcodeDetector.getSupportedFormats();if(f.includes('qr_code'))camDet=new BarcodeDetector({formats:['qr_code']})}catch(e){}}
+  if(!camDet&&typeof jsQR==='undefined'){try{await loadScript('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js')}catch(e){camSay('โหลดตัวอ่าน QR ไม่สำเร็จ ตรวจอินเทอร์เน็ต','bad');return}}
+  camSay('เล็งกล้องไปที่ QR บนป้าย');camLoop();
+}
+function closeCam(){clearTimeout(camT);if(camStream)camStream.getTracks().forEach(t=>t.stop());camStream=null;const v=$('#camV');if(v)v.srcObject=null;$('#cam').hidden=true}
+$('#camX').onclick=()=>{closeCam();$('#qr')?.focus({preventScroll:true})};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#cam').hidden)closeCam()});
+async function camLoop(){
+  if(!camStream)return;const v=$('#camV');
+  if(v.readyState>=2&&!camBusy){camBusy=true;let txt=null;
+    try{if(camDet){const r=await camDet.detect(v);if(r.length)txt=r[0].rawValue}
+      else if(typeof jsQR!=='undefined'){const k=Math.min(1,720/Math.max(v.videoWidth,v.videoHeight));const w=camCv.width=Math.round(v.videoWidth*k),h=camCv.height=Math.round(v.videoHeight*k);
+        const ctx=camCv.getContext('2d',{willReadFrequently:true});ctx.drawImage(v,0,0,w,h);const r=jsQR(ctx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'dontInvert'});if(r)txt=r.data}}catch(e){}
+    camBusy=false;if(txt)onCamRead(txt)}
+  camT=setTimeout(camLoop,camDet?90:160);
+}
+function onCamRead(txt){
+  const q=parseQR(txt),now=Date.now();
+  if(!q.ok){if(now-camLastAt>1500){camSay('QR นี้ไม่ใช่ป้าย HU (10 ตัวแรกต้องเป็นตัวเลข)','bad');camLastAt=now}return}
+  if(q.hu===camLastHu&&now-camLastAt<2500)return;camLastHu=q.hu;camLastAt=now;
+  try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
+  const f=$('#camFrame');f.classList.remove('hit');void f.offsetWidth;f.classList.add('hit');
+  const r=S.stock.find(x=>x.hu===q.hu);
+  if(r&&r.st==='A'&&r.loc===LOC()&&r.pile===S.pile){onScan(txt);camSay('✓ '+q.hu+' อยู่ในกองนี้แล้ว · สแกนต่อได้','ok');
+    const n=S.stock.filter(x=>x.st==='A'&&x.loc===LOC()&&x.pile===S.pile&&x.seenAt&&ymd(x.seenAt)===TODAY).length;$('#camLast').textContent='ยืนยันวันนี้แล้ว '+fmt(n)+' รายการในกองนี้';return}
+  closeCam();onScan(txt);
+}
 
 /* ============ นำเข้า Excel ============ */
 function parseAoa(aoa,sheet){
@@ -670,9 +767,31 @@ $('#copyC').onclick=()=>{const L=S.lastC||[];if(!L.length){toast('ยังไ�
   const fb=()=>dialog('คัดลอกข้อมูลด้านล่าง','<p style="margin-top:0;font-size:14px">กด Ctrl+A แล้ว Ctrl+C จากนั้นวางใน Excel</p><textarea readonly>'+esc(tsv)+'</textarea>',[['ปิด','pri']]);
   try{navigator.clipboard.writeText(tsv).then(()=>toast(`คัดลอก ${fmt(L.length)} แถวแล้ว`),fb)}catch(e){fb()}};
 
+/* ============ ตั้งค่า: ประตู / เหตุผล ============ */
+function renderSettings(){
+  const L=S.settings.locs,R=S.settings.reasons;
+  $('#setDoors').innerHTML=L.map(d=>{const n=S.stock.filter(r=>r.st==='A'&&r.loc===d).length;return`<span class="tag"><b>${esc(d)}</b><small>${fmt(n)} HU</small><button type="button" data-rmdoor="${esc(d)}" aria-label="ลบประตู ${esc(d)}">✕</button></span>`}).join('')||'<span style="color:var(--mut)">ยังไม่มีประตู</span>';
+  $('#setReasons').innerHTML=R.map((x,i)=>`<span class="tag"><span>${esc(x)}</span><button type="button" data-rmreason="${i}" aria-label="ลบเหตุผล">✕</button></span>`).join('');
+}
+async function saveSettings(locs,reasons,msg){
+  if(!locs.length){toast('ต้องมีประตูอย่างน้อย 1 ประตู');return false}if(!reasons.length){toast('ต้องมีเหตุผลอย่างน้อย 1 ข้อ');return false}
+  try{if(online()){const d=await api('saveSettings',{locs,reasons});S.settings.locs=d.locs;S.settings.reasons=d.reasons}
+    else{S.settings.locs=locs;S.settings.reasons=reasons;store.set('hsc.settings.v3',{locs,reasons})}
+    renderSettings();chips();toast(msg);return true}catch(e){toast('บันทึกไม่สำเร็จ: '+e.message);return false}}
+$('#addDoor').onclick=async()=>{const d=$('#newDoor').value.trim().toUpperCase();if(!d){$('#newDoor').focus();return}if(S.settings.locs.includes(d)){toast('มีประตู '+d+' อยู่แล้ว');return}
+  if(await saveSettings([...S.settings.locs,d],S.settings.reasons,'เพิ่มประตู '+d+' แล้ว'))$('#newDoor').value=''};
+$('#newDoor').addEventListener('keydown',e=>{if(e.key==='Enter')$('#addDoor').click()});
+$('#addReason').onclick=async()=>{const r=$('#newReason').value.trim();if(!r){$('#newReason').focus();return}if(S.settings.reasons.includes(r)){toast('มีเหตุผลนี้อยู่แล้ว');return}
+  if(await saveSettings(S.settings.locs,[...S.settings.reasons,r],'เพิ่มเหตุผลแล้ว'))$('#newReason').value=''};
+$('#newReason').addEventListener('keydown',e=>{if(e.key==='Enter')$('#addReason').click()});
+$('#setDoors').addEventListener('click',e=>{const b=e.target.closest('[data-rmdoor]');if(!b)return;const d=b.dataset.rmdoor,n=S.stock.filter(r=>r.st==='A'&&r.loc===d).length;
+  dialog('ลบประตู '+d+'?',`<p>พนักงานจะเลือกประตูนี้ไม่ได้อีก${n?`<br><b style="color:var(--org)">ประตูนี้ยังมี ${fmt(n)} HU ในทะเบียน</b> ข้อมูลยังอยู่ และกลับมาใช้ได้ถ้าเพิ่มประตูชื่อเดิม`:''}</p>`,[['ยกเลิก'],['ลบประตู','pri',()=>saveSettings(S.settings.locs.filter(x=>x!==d),S.settings.reasons,'ลบประตู '+d+' แล้ว')]])});
+$('#setReasons').addEventListener('click',e=>{const b=e.target.closest('[data-rmreason]');if(!b)return;const i=+b.dataset.rmreason;saveSettings(S.settings.locs,S.settings.reasons.filter((_,k)=>k!==i),'ลบเหตุผลแล้ว')});
+
 /* ============ พนักงาน ============ */
 $('#uq').oninput=$('#uLv').onchange=()=>renderUsers();
 async function renderUsers(force){
+  renderSettings();
   if(!S.users||force){if(online()){$('#uT').innerHTML='<div class="empty">กำลังโหลด…</div>';try{S.users=await api('users')}catch(e){$('#uT').innerHTML='<div class="empty">'+esc(e.message)+'</div>';return}}else S.users=store.get('hsc.users.v3',DEMO_USERS)}
   const U=S.users,q=$('#uq').value.trim(),lv=$('#uLv').value;
   const nOff=U.filter(u=>roleOf(u.level)==='office').length;
@@ -697,9 +816,11 @@ $('#uT').addEventListener('click',e=>{const ed=e.target.closest('[data-edit]');i
     try{if(online()){await api('deleteUser',{id:u.id});await renderUsers(true)}else{S.users=S.users.filter(x=>x.id!==u.id);store.set('hsc.users.v3',S.users);renderUsers()}toast('ลบ '+u.name+' แล้ว')}catch(x){toast(x.message);return false}}]])}});
 
 /* ============ ชิปบนหัว ============ */
-function chips(){if(!S.me)return;const loc=LOC(),P=piles(loc),done=P.filter(p=>checkedToday(loc,p)).length;
+function chips(){if(!S.me)return;const loc=LOC();if(!loc){const tl0=S.log.filter(l=>ymd(l.ts)===TODAY&&['ADD','DEL','RESTORE','MOVE','QTY'].includes(l.act)).length;
+  $('#chips').innerHTML=`<div class="chip">ยังไม่ได้เลือกประตู</div><div class="chip"><b>${fmt(active().length)}</b>HU ในกอง</div><div class="chip"><b>${fmt(tl0)}</b>เปลี่ยนวันนี้</div>`;return}
+  const P=piles(loc),done=P.filter(p=>checkedToday(loc,p)).length;
   const tl=S.log.filter(l=>ymd(l.ts)===TODAY&&['ADD','DEL','RESTORE','MOVE','QTY'].includes(l.act)).length;
-  $('#chips').innerHTML=`<div class="chip"><b>${fmt(done)}/${fmt(P.length)}</b>กองตรวจแล้ว · ${esc(loc)}</div><div class="chip"><b>${fmt(active().length)}</b>HU ในกอง</div><div class="chip"><b>${fmt(tl)}</b>เปลี่ยนวันนี้</div>`}
+  $('#chips').innerHTML=`<div class="chip">ประตู <b style="margin-inline:4px">${esc(loc)}</b> ตรวจแล้ว <b style="margin-inline-start:4px">${fmt(done)}/${fmt(P.length)}</b> กอง</div><div class="chip"><b>${fmt(active().length)}</b>HU ในกอง</div><div class="chip"><b>${fmt(tl)}</b>เปลี่ยนวันนี้</div>`}
 
 /* ============ เริ่ม ============ */
 connUI();
