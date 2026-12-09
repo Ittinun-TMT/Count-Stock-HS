@@ -246,7 +246,7 @@ details.rmv{margin-top:12px;border-top:1px dashed var(--ln);padding-top:10px}det
 .more{display:flex;margin:14px auto 0}
 </style>
 <section class="view" id="v-merge" role="tabpanel">
- <div class="sec-h"><div><h2>ทะเบียนสต็อก &amp; นำเข้า Excel</h2><p>นำเข้าไฟล์ใบนับเดิมเป็นข้อมูลตั้งต้น (A1 = ประตู · A = กอง · B = ข้อความ QR · C = จำนวน) HU ที่มีในทะเบียนแล้วจะถูกข้าม</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="demoX" hidden>โหลดตัวอย่าง toey_B4 (เมื่อวาน)</button><button class="btn ghost" id="resetAll" hidden>รีเซ็ตข้อมูลทดลอง</button></div></div>
+ <div class="sec-h"><div><h2>ทะเบียนสต็อก &amp; นำเข้า Excel</h2><p>นำเข้าไฟล์ใบนับเดิมเป็นข้อมูลตั้งต้น (A1 = ประตู · A = กอง · B = ข้อความ QR (ใช้ 10 หลักแรก = HU) · C = จำนวน) HU ที่มีในทะเบียนแล้วจะถูกข้าม</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="demoX" hidden>โหลดตัวอย่าง toey_B4 (เมื่อวาน)</button><button class="btn ghost" id="resetAll" hidden>รีเซ็ตข้อมูลทดลอง</button></div></div>
  <label class="drop" id="drop"><input type="file" id="xf" accept=".xlsx,.xls,.csv" multiple>
   <svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true"><rect x="10" y="6" width="34" height="42" rx="5" fill="#0c3843"/><path d="M17 18h20M17 25h20M17 32h12" stroke="#ffffff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/><circle cx="41" cy="40" r="10" fill="#ff6a05"/><path d="M41 45v-9m-4 4l4-4 4 4" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
   <div style="font-size:18px;font-weight:500;margin-top:6px">ลากไฟล์ Excel มาวาง หรือคลิกเพื่อเลือก</div><div style="color:var(--mut);font-size:14px">.xlsx / .xls · เลือกได้หลายไฟล์ (ไฟล์ละ 1 ประตู)</div>
@@ -255,7 +255,7 @@ details.rmv{margin-top:12px;border-top:1px dashed var(--ln);padding-top:10px}det
  <div class="kpis" id="mK"></div>
  <div class="two">
   <div class="card"><h3 style="font-size:18px;margin-bottom:8px">จำนวนแผ่นตามกอง</h3><div id="byPile" style="max-height:330px;overflow-y:auto;padding-inline-end:6px"></div></div>
-  <div class="card"><h3 style="font-size:18px;margin-bottom:2px">อายุสินค้า</h3><p style="margin:0 0 8px;color:var(--mut);font-size:14px">นับจากวันที่บน QR (ถ้าไม่มีใช้วันรับเข้าใน SAP)</p><div id="byAge"></div></div>
+  <div class="card"><h3 style="font-size:18px;margin-bottom:2px">อายุสินค้า</h3><p style="margin:0 0 8px;color:var(--mut);font-size:14px">นับจากวันรับเข้าในข้อมูล SAP (By Bundle)</p><div id="byAge"></div></div>
  </div>
  <div class="card" style="margin-bottom:20px">
   <div class="tools"><h3 style="font-size:18px;margin-inline-end:auto">ทะเบียนสต็อก</h3><input id="mq" placeholder="ค้นหา HU / สเปก / Material"><select id="mSt"><option value="A">ของที่อยู่ในกอง</option><option value="new">เพิ่มใหม่วันนี้</option><option value="R">ถูกลบออก (30 วันล่าสุด)</option><option value="">ทั้งหมด</option></select></div>
@@ -375,23 +375,12 @@ const S={me:store.get('hsc.me',null),stock:[],log:[],checks:[],extra:[],settings
 const label=()=>S.me?(S.me.id+' '+S.me.name):'';
 const isOffice=()=>S.me&&roleOf(S.me.level)==='office';
 
-/* ============ แก้ภาษาไทยเพี้ยน + อ่าน QR ============ */
-const SP={'€':0x80,'…':0x85,'‘':0x91,'’':0x92,'“':0x93,'”':0x94,'•':0x95,'–':0x96,'—':0x97};
-function fixThai(s){
-  if(!/[\u0080-\u009f]|เธ|เน[\u0080-\u009f€]|เ[ธน]$/.test(s))return s;
-  const b=[];for(const ch of s){const o=ch.codePointAt(0);
-    if(o<0x100)b.push(o);else if(o>=0x0E01&&o<=0x0E5B)b.push(o-0x0E01+0xA1);else if(SP[ch])b.push(SP[ch]);else b.push(...new TextEncoder().encode(ch));}
-  try{return new TextDecoder('utf-8').decode(new Uint8Array(b)).replace(/\uFFFD/g,'')}catch(e){return s}
-}
-function dmy(s){const m=/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(String(s||'').trim());return m?new Date(+m[3],m[2]-1,+m[1]):null}
+/* ============ อ่าน QR: ใช้แค่ HU Number (10 หลักแรก) ============ */
 const dd=d=>d?`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`:'';
-function parseQR(raw){
-  const s=fixThai(String(raw??'')).trim(),p=s.split('*'),hu=s.slice(0,10),d=dmy(p[5]);
-  return{raw:s,hu,ok:/^\d{10}$/.test(hu),desc:(p[1]||'').trim(),spec:(p[2]||'').trim(),tagQty:num(p[3]),tagWt:num(p[4]),date:d?d.getTime():null};
-}
+function parseQR(raw){const s=String(raw??'').trim(),hu=s.slice(0,10);return{hu,ok:/^\d{10}$/.test(hu)}}
 const AGES=[[30,'≤ 30 วัน'],[90,'31–90 วัน'],[180,'91–180 วัน'],[365,'181–365 วัน'],[1e9,'เกิน 1 ปี']];
 const AGE_COL=['#9bb3bc','#3f6f80','#0c3843','#ffa463','#ff6a05'];
-const ageDate=r=>r.date||r.rcv||null;
+const ageDate=r=>r.rcv||null;   // อายุนับจากวันรับเข้าใน SAP (By Bundle)
 const daysOf=r=>{const d=ageDate(r);return d==null?null:Math.round((today-d)/864e5)};
 const ageIx=days=>days==null?-1:AGES.findIndex(a=>days<=a[0]);
 const ageBadge=days=>{const i=ageIx(days);return i<0?'<span class="badge a-">ไม่ทราบอายุ</span>':`<span class="badge a${i}">${fmt(days)} วัน</span>`};
@@ -514,7 +503,7 @@ function itemRow(r,i){
   const isNew=isNewToday(r),mv=r.movedAt&&ymd(r.movedAt)===TODAY,seen=!isNew&&!mv&&r.seenAt&&ymd(r.seenAt)===TODAY&&r.seenAt>r.addAt;
   const tag=isNew?'<span class="badge s-new">ใหม่วันนี้</span>':mv?`<span class="badge s-mv">ย้ายมาจาก${esc(r.movedFrom)}</span>`:seen?'<span class="badge s-seen">✓ ยิงยืนยันแล้ว</span>':`<span class="badge s-old">อยู่ตั้งแต่ ${thDate(r.addAt)}</span>`;
   return`<div class="it${isNew?' new':seen||mv?' seen':''}" data-hu="${esc(r.hu)}" style="animation-delay:${Math.min(i,12)*30}ms">
-   <div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="b">${esc(r.hu)}</span>${tag}${ageBadge(daysOf(r))}</div><div class="d">${esc(r.desc)||'ไม่มีรายละเอียด'}${r.spec?' · '+esc(r.spec):''}${r.mat?' · '+esc(r.mat):''}</div></div>
+   <div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="b">${esc(r.hu)}</span>${tag}${ageBadge(daysOf(r))}</div><div class="d">${esc(r.desc)||(r.mat?'':'ยังไม่มีข้อมูลใน SAP')}${r.mat?' · '+esc(r.mat):''}</div></div>
    <label style="font-size:12px;color:var(--mut);text-align:center">แผ่น<br><input class="qin" type="number" min="0" inputmode="numeric" value="${esc(r.qty)}" data-hu="${esc(r.hu)}" aria-label="จำนวนแผ่น"></label>
    <button class="rm" data-hu="${esc(r.hu)}" aria-label="ลบ ของหายไปแล้ว">ลบ</button></div>`;
 }
@@ -533,20 +522,30 @@ function renderPile(){
    <div id="pend"></div>
    <div class="legend2"><span>ของที่ยังอยู่ไม่ต้องทำอะไร · กด <b style="color:var(--bad)">ลบ</b> เฉพาะของที่หายไป</span><span style="margin-inline-start:auto">${nNew?`ใหม่ ${fmt(nNew)} `:''}${rm.length?`· ลบ ${fmt(rm.length)}`:''}</span></div>
    <div id="items">${it.map(itemRow).join('')||'<div class="empty" style="padding:20px">กองนี้ว่าง · ยิง QR เพื่อเพิ่มของ</div>'}</div>
-   ${rm.length?`<details class="rmv"><summary>ลบออกวันนี้ ${fmt(rm.length)} รายการ (กู้คืนได้)</summary>${rm.map(r=>`<div class="it" style="opacity:.8"><div><span class="b" style="text-decoration:line-through">${esc(r.hu)}</span> <span class="badge s-old">${esc(r.reason)}</span><div class="d">${esc(r.spec||r.mat)} · ${hm(r.rmAt)}</div></div><span class="num">${fmt(r.qty)} แผ่น</span><button class="btn" data-restore="${esc(r.hu)}" style="min-height:40px">กู้คืน</button></div>`).join('')}</details>`:''}
+   ${rm.length?`<details class="rmv"><summary>ลบออกวันนี้ ${fmt(rm.length)} รายการ (กู้คืนได้)</summary>${rm.map(r=>`<div class="it" style="opacity:.8"><div><span class="b" style="text-decoration:line-through">${esc(r.hu)}</span> <span class="badge s-old">${esc(r.reason)}</span><div class="d">${esc(r.mat||'')} · ${hm(r.rmAt)}</div></div><span class="num">${fmt(r.qty)} แผ่น</span><button class="btn" data-restore="${esc(r.hu)}" style="min-height:40px">กู้คืน</button></div>`).join('')}</details>`:''}
    <div class="confirm-bar"><button class="btn pri confirm${ck?' done':''}" id="doneP">${ck?'✓ ตรวจกองนี้แล้ว · กดเพื่อยืนยันอีกครั้ง':'ตรวจกองนี้เสร็จ → ไปกองถัดไป'}</button></div>`;
   renderPend();
   $('#qr').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();onScan($('#qr').value)}});
   const tq=$('#tryQR');if(tq)tq.onclick=()=>{const used=new Set(S.stock.map(r=>r.hu));const c=DEMO.filter(r=>!used.has(String(r[1]).slice(0,10)));const r=(c.length?c:DEMO)[Math.floor(Math.random()*(c.length||DEMO.length))];onScan(String(r[1]))};
-  const to=$('#tryOld');if(to)to.onclick=()=>{const r=it[Math.floor(Math.random()*it.length)];onScan(r.raw||r.hu)};
+  const to=$('#tryOld');if(to)to.onclick=()=>{const r=it[Math.floor(Math.random()*it.length)];onScan(r.hu)};
   $('#doneP').onclick=checkPile;
 }
+function pendInfo(q){const i=q.info;
+  if(i===undefined)return'<span style="color:var(--mut)">กำลังดึงข้อมูลจาก SAP…</span>';
+  if(i===null)return'<span style="color:var(--mut)">ดึงข้อมูลจาก SAP ไม่ได้ · ยังเพิ่มเข้ากองได้</span>';
+  if(!i.found)return'<span class="badge st-miss">ไม่พบ HU นี้ในข้อมูล SAP (By Bundle)</span> <span style="font-size:14px;color:var(--mut)">ยังเพิ่มได้ · Office จะตรวจสอบ</span>';
+  const d=i.rcv?Math.round((today-i.rcv)/864e5):null;
+  return`<div style="margin-bottom:6px">${esc(i.desc)||'–'}</div><div class="kv"><div>Material<b>${esc(i.mat)||'–'}</b></div><div>Batch<b>${esc(i.batch)||'–'}</b></div><div>รับเข้า<b>${i.rcv?dd(new Date(i.rcv)):'–'}</b></div><div>อายุ<b>${ageBadge(d)}</b></div></div>`}
+async function lookupPend(q){
+  try{if(online())q.info=await api('lookup',{hu:q.hu});else{const m=sapIdx(),b=m&&m.get(q.hu);q.info=b?{found:true,mat:b[1],desc:b[2],batch:b[3],rcv:b[5]}:{found:false}}}
+  catch(e){q.info=null}
+  if(S.pend===q){const el=$('#pendInfo');if(el)el.innerHTML=pendInfo(q)}
+}
 function renderPend(){const el=$('#pend');if(!el)return;const q=S.pend;if(!q){el.innerHTML='';return}
-  el.innerHTML=`<div class="pend"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span style="color:var(--mut);font-size:14px">${q.restore?'เคยถูกลบ · นำกลับเข้ากองนี้':'ของใหม่'} · HU Number</span>${ageBadge(daysOf(q))}</div>
+  el.innerHTML=`<div class="pend"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span style="color:var(--mut);font-size:14px">${q.restore?'เคยถูกลบ · นำกลับเข้ากองนี้':'ของใหม่'} · HU Number</span></div>
    <div class="batch" style="margin:6px 0">${[...q.hu].map((c,i)=>`<span style="animation-delay:${i*30}ms">${esc(c)}</span>`).join('')}</div>
-   <div style="margin-bottom:8px">${esc(q.desc)||'<span style="color:var(--mut)">QR ไม่มีรายละเอียด · ระบบจะดึงจาก SAP ตอนบันทึก</span>'}</div>
-   <div class="kv"><div>สเปก<b>${esc(q.spec)||'–'}</b></div><div>บนป้าย<b>${q.tagQty==null?'–':fmt(q.tagQty)+' แผ่น'}</b></div><div>น้ำหนัก<b>${q.tagWt==null?'–':fmt(q.tagWt,1)+' กก.'}</b></div><div>วันที่บนป้าย<b>${q.date?dd(new Date(q.date)):'–'}</b></div></div>
-   <div class="qty-row"><button class="btn pm" id="qm" type="button" aria-label="ลดจำนวน">−</button><label class="f">จำนวนที่นับได้ (แผ่น)<input id="qty" type="number" min="0" inputmode="numeric" placeholder="${q.tagQty!=null?'บนป้าย '+q.tagQty:'0'}" value="${q.restore&&q.qty!=null?esc(q.qty):''}"></label><button class="btn pm" id="qp" type="button" aria-label="เพิ่มจำนวน">+</button><button class="btn pri" id="save" type="button">เพิ่มเข้ากอง</button></div>
+   <div id="pendInfo" style="margin-bottom:6px">${pendInfo(q)}</div>
+   <div class="qty-row"><button class="btn pm" id="qm" type="button" aria-label="ลดจำนวน">−</button><label class="f">จำนวนที่นับได้ (แผ่น)<input id="qty" type="number" min="0" inputmode="numeric" placeholder="จำนวนแผ่น" value="${q.restore&&q.qty!=null?esc(q.qty):''}"></label><button class="btn pm" id="qp" type="button" aria-label="เพิ่มจำนวน">+</button><button class="btn pri" id="save" type="button">เพิ่มเข้ากอง</button></div>
    <button class="btn ghost" id="cancelP" type="button" style="margin-top:8px;min-height:40px">ยกเลิก</button></div>`;
   $('#qm').onclick=()=>{$('#qty').value=Math.max(0,(+$('#qty').value||0)-1)};$('#qp').onclick=()=>{$('#qty').value=(+$('#qty').value||0)+1};
   $('#qty').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addNew()}});$('#save').onclick=addNew;$('#cancelP').onclick=()=>{S.pend=null;renderPend();$('#qr').focus()};
@@ -563,16 +562,17 @@ function onScan(v){v=String(v||'').trim();if(!v)return;const q=parseQR(v);if($('
   if(r&&r.st==='A'){dialog('HU นี้อยู่กองอื่น',`<p><b>${esc(q.hu)}</b> อยู่ในทะเบียนที่ <b>${esc(r.loc)} กอง ${esc(r.pile)}</b> (${fmt(r.qty)} แผ่น)</p><p>ย้ายมาไว้ที่ <b>${esc(loc)} กอง ${p}</b> ใช่ไหม?</p>`,
     [['ยกเลิก','',()=>{setTimeout(()=>$('#qr').focus(),50)}],['ย้ายมากองนี้','pri',()=>{const b=snap(),fp=r.pile,fl=r.loc;moveRec(r,loc,p);sync('move',{hu:r.hu,loc,pile:p},b);fx('flash');renderDay();
       toast(`ย้าย ${q.hu} จากกอง ${fp} แล้ว`,()=>{const b2=snap();moveRec(r,fl,fp);sync('move',{hu:r.hu,loc:fl,pile:fp},b2);renderDay()})}]]);return}
-  S.pend={...q,restore:!!r,qty:r?r.qty:null};
+  S.pend={...q,restore:!!r,qty:r?r.qty:null};if(r&&r.mat)S.pend.info={found:true,mat:r.mat,desc:r.desc,batch:r.sapBatch,rcv:r.rcv};else lookupPend(S.pend);
   if(r)toast(`HU นี้เคยถูกลบเมื่อ ${thDate(r.rmAt)} (${r.reason}) · ใส่จำนวนเพื่อนำกลับเข้ากอง`);
   renderPend();
 }
 function moveRec(r,loc,p){const fp=r.pile,fl=r.loc;r.loc=loc;r.pile=p;r.movedAt=Date.now();r.movedFrom=(fl!==loc?fl+' ':'')+'กอง '+fp;r.seenAt=Date.now();r.seenBy=label();log('MOVE',r,{from:fl+'-'+fp,to:loc+'-'+p})}
 function addNew(){const q=S.pend;if(!q)return;const qty=num($('#qty').value);if(qty==null||qty<0){$('#qty').focus();toast('กรุณาใส่จำนวนที่นับได้');return}
   const b=snap(),loc=LOC(),p=S.pile,now=Date.now();let r=S.stock.find(x=>x.hu===q.hu);
-  const base={hu:q.hu,raw:q.raw,desc:q.desc,spec:q.spec,tagQty:q.tagQty,tagWt:q.tagWt,date:q.date,loc,pile:p,qty,st:'A',src:'scan',addAt:now,addBy:label(),seenAt:now,seenBy:label(),movedAt:null,movedFrom:'',rmAt:null,rmBy:'',reason:''};
-  if(r){Object.assign(r,base,{desc:q.desc||r.desc});log('RESTORE',r,{to:qty})}else{r=enrich(base);S.stock.push(r);log('ADD',r,{to:qty})}
-  sync('add',{hu:q.hu,raw:q.raw,desc:q.desc,spec:q.spec,tagQty:q.tagQty,tagWt:q.tagWt,date:q.date,loc,pile:p,qty},b);
+  const inf=q.info&&q.info.found?q.info:{};
+  const base={hu:q.hu,mat:inf.mat||'',desc:inf.desc||'',sapBatch:inf.batch||'',rcv:inf.rcv||null,loc,pile:p,qty,st:'A',src:'scan',addAt:now,addBy:label(),seenAt:now,seenBy:label(),movedAt:null,movedFrom:'',rmAt:null,rmBy:'',reason:''};
+  if(r){Object.assign(r,base,{mat:base.mat||r.mat,desc:base.desc||r.desc,sapBatch:base.sapBatch||r.sapBatch,rcv:base.rcv||r.rcv});log('RESTORE',r,{to:qty})}else{r=enrich(base);S.stock.push(r);log('ADD',r,{to:qty})}
+  sync('add',{hu:q.hu,loc,pile:p,qty},b);
   S.pend=null;fx('flash');renderDay();
   toast(`เพิ่ม ${r.hu} · ${fmt(qty)} แผ่น เข้ากอง ${p}`,()=>removeRec(r,'ยิงผิด / ซ้ำ',true));$('#qr').focus();
 }
@@ -581,7 +581,7 @@ function removeRec(r,reason,quiet){const b=snap();Object.assign(r,{st:'R',rmAt:D
 function restoreRec(r){const b=snap();Object.assign(r,{st:'A',rmAt:null,rmBy:'',reason:'',seenAt:Date.now(),seenBy:label()});log('RESTORE',r,{to:r.qty,note:'กู้คืน'});sync('restore',{hu:r.hu},b);renderDay()}
 $('#pileBox').addEventListener('click',e=>{
   const bt=e.target.closest('.rm');if(bt){const r=S.stock.find(x=>x.hu===bt.dataset.hu);if(!r)return;let pick=S.settings.reasons[0];
-    dialog('ลบออกจากกอง '+r.pile+'?',`<p style="margin:0"><b>${esc(r.hu)}</b> · ${esc(r.spec||r.mat)} · ${fmt(r.qty)} แผ่น</p><div class="reasons">${S.settings.reasons.map((x,i)=>`<button type="button" data-r="${i}" class="${i?'':'on'}">${esc(x)}</button>`).join('')}</div><p style="font-size:13px;color:var(--mut);margin:0">ข้อมูลยังเก็บในประวัติ และกู้คืนได้</p>`,
+    dialog('ลบออกจากกอง '+r.pile+'?',`<p style="margin:0"><b>${esc(r.hu)}</b>${r.mat?' · '+esc(r.mat):''} · ${fmt(r.qty)} แผ่น</p><div class="reasons">${S.settings.reasons.map((x,i)=>`<button type="button" data-r="${i}" class="${i?'':'on'}">${esc(x)}</button>`).join('')}</div><p style="font-size:13px;color:var(--mut);margin:0">ข้อมูลยังเก็บในประวัติ และกู้คืนได้</p>`,
       [['ยกเลิก'],['ลบออก','pri',()=>{const row=$(`.it[data-hu="${r.hu}"]`);const go=()=>removeRec(r,pick);if(row&&row.animate)row.animate([{opacity:1},{opacity:0,transform:'translateX(40px)'}],{duration:240}).onfinish=go;else go()}]]);
     $$('#dB .reasons button').forEach(x=>x.onclick=()=>{pick=S.settings.reasons[+x.dataset.r];$$('#dB .reasons button').forEach(y=>y.classList.toggle('on',y===x))});return}
   const rs=e.target.closest('[data-restore]');if(rs){const r=S.stock.find(x=>x.hu===rs.dataset.restore);if(r){restoreRec(r);toast('กู้คืน '+r.hu+' แล้ว')}}
@@ -640,7 +640,7 @@ function parseAoa(aoa,sheet){
   aoa.forEach((r,ri)=>{const pile=num(r[0]);if(pile==null||ri===0)return;
     if(r[1]==null||String(r[1]).trim()===''){empty.push(pile);return}
     const q=parseQR(r[1]);if(!q.ok){bad++;return}
-    rows.push({hu:q.hu,raw:q.raw,desc:q.desc,spec:q.spec,tagQty:q.tagQty,tagWt:q.tagWt,date:q.date,pile,qty:num(r[2])??0})});
+    rows.push({hu:q.hu,pile,qty:num(r[2])??0})});
   return{loc,rows,empty,bad};
 }
 function importLocal(P,fname,opt={}){
@@ -682,20 +682,19 @@ function countUp(root){root.querySelectorAll('[data-n]').forEach(el=>{const t=+e
 const kpi=(l,n,s,cls,d)=>`<div class="kpi ${cls||''}"><div>${l}</div><b data-n="${n}" data-d="${d||0}">0</b><small>${s||''}</small></div>`;
 $('#mq').oninput=$('#mSt').onchange=()=>{S.mLimit=50;renderReg()};
 $('#lgDay').onchange=async()=>{const d=$('#lgDay').value;if(online()&&d!==TODAY){try{S.logView=await api('log',{date:d})}catch(e){toast(e.message);S.logView=[]}}else S.logView=null;renderLog()};
-const unitWt=r=>r.tagQty&&r.tagWt?r.tagWt/r.tagQty:null;
 function renderReg(){
   $('#files').innerHTML=S.files.map(f=>`<div class="file"><b>${esc(f.name)}</b><span style="color:var(--mut)">${esc(f.loc)} · เพิ่ม ${fmt(f.add)} · ข้าม ${fmt(f.skip)}${f.restored?' · นำกลับ '+fmt(f.restored):''}${f.empty?' · กองว่าง '+fmt(f.empty):''}${f.bad?' · อ่านไม่ได้ '+fmt(f.bad):''}</span></div>`).join('');
-  const A=active(),pcs=A.reduce((a,r)=>a+(r.qty||0),0),wt=A.reduce((a,r)=>a+(unitWt(r)!=null?r.qty*unitWt(r):0),0);
+  const A=active(),pcs=A.reduce((a,r)=>a+(r.qty||0),0),noSap=A.filter(r=>!r.mat).length;
   const tl=S.log.filter(l=>ymd(l.ts)===TODAY),nAdd=tl.filter(l=>l.act==='ADD'||l.act==='RESTORE').length,nDel=tl.filter(l=>l.act==='DEL').length,nMv=tl.filter(l=>l.act==='MOVE').length;
   const allP=[...new Set(A.map(r=>r.loc+'|'+r.pile).concat(S.extra.map(e=>e.loc+'|'+e.pile)))],nChk=allP.filter(k=>{const[l,p]=k.split('|');return checkedToday(l,+p)}).length;
-  $('#mK').innerHTML=kpi('HU ที่อยู่ในกอง',A.length,'','hi')+kpi('จำนวนแผ่นรวม',pcs,'แผ่น')+kpi('น้ำหนักโดยประมาณ',wt/1000,'ตัน (จากข้อมูลบน QR)','',2)+kpi('ตรวจกองแล้ววันนี้',nChk,`จาก ${fmt(allP.length)} กอง`,'or')+kpi('เปลี่ยนแปลงวันนี้',nAdd+nDel+nMv,`เพิ่ม ${fmt(nAdd)} · ลบ ${fmt(nDel)} · ย้าย ${fmt(nMv)}`);countUp($('#mK'));
+  $('#mK').innerHTML=kpi('HU ที่อยู่ในกอง',A.length,'','hi')+kpi('จำนวนแผ่นรวม',pcs,'แผ่น')+kpi('ไม่พบใน SAP',noSap,'HU ที่ไม่มีใน By Bundle')+kpi('ตรวจกองแล้ววันนี้',nChk,`จาก ${fmt(allP.length)} กอง`,'or')+kpi('เปลี่ยนแปลงวันนี้',nAdd+nDel+nMv,`เพิ่ม ${fmt(nAdd)} · ลบ ${fmt(nDel)} · ย้าย ${fmt(nMv)}`);countUp($('#mK'));
   const bp=new Map();A.forEach(r=>{const k=r.loc+'-'+r.pile;bp.set(k,(bp.get(k)||0)+(r.qty||0))});
   bars($('#byPile'),[...bp].sort((a,b)=>a[0].localeCompare(b[0],undefined,{numeric:true})),'var(--navy)');
   const ag=AGES.map(a=>[a[1],0]);let unk=0;A.forEach(r=>{const i=ageIx(daysOf(r));if(i<0)unk+=r.qty||0;else ag[i][1]+=r.qty||0});
   bars($('#byAge'),[...ag.map((a,i)=>[a[0],a[1],AGE_COL[i]]),...(unk?[['ไม่ทราบ',unk,'#c7d3d7']]:[])]);
   const f=$('#mq').value.trim(),sv=$('#mSt').value;
-  const L=S.stock.filter(r=>(!f||r.hu.includes(f)||String(r.spec).includes(f)||String(r.desc).includes(f)||String(r.mat||'').includes(f))&&(sv===''||(sv==='new'?isNewToday(r):r.st===sv))).sort((a,b)=>a.loc.localeCompare(b.loc)||a.pile-b.pile||a.hu.localeCompare(b.hu));
-  $('#mT').innerHTML=!S.stock.length?'<div class="empty">ยังไม่มีข้อมูล · นำเข้าไฟล์ Excel หรือให้พนักงานเริ่มยิง QR</div>':`<table class="stack"><thead><tr><th>กอง</th><th>HU Number</th><th>รายละเอียด</th><th>Material</th><th>อายุ</th><th class="num">แผ่น</th><th>สถานะ</th><th>เข้าทะเบียน</th></tr></thead><tbody>${L.slice(0,S.mLimit).map((r,i)=>`<tr style="animation-delay:${Math.min(i,15)*25}ms"><td>${esc(r.loc)}-${esc(r.pile)}</td><td class="mono">${esc(r.hu)}</td><td>${esc(r.desc)||'–'}<div style="font-size:13px;color:var(--mut)">${esc(r.spec)}</div></td><td>${esc(r.mat)||'–'}</td><td>${ageBadge(daysOf(r))}</td><td class="num"><b>${fmt(r.qty)}</b></td><td>${r.st==='A'?(isNewToday(r)?'<span class="badge s-new">ใหม่วันนี้</span>':'<span class="badge s-seen">อยู่ในกอง</span>'):`<span class="badge st-miss">ลบ ${thDate(r.rmAt)}</span><div style="font-size:12px;color:var(--mut)">${esc(r.reason)}</div>`}</td><td style="font-size:13px;color:var(--mut);white-space:nowrap">${thDate(r.addAt)}<br>${r.src==='excel'?'Excel':'ยิง QR'}</td></tr>`).join('')||'<tr><td colspan="8" class="empty">ไม่มีรายการตามตัวกรอง</td></tr>'}</tbody></table>${L.length>S.mLimit?`<button class="btn more" id="mMore">แสดงเพิ่ม (${fmt(S.mLimit)} จาก ${fmt(L.length)})</button>`:''}`;
+  const L=S.stock.filter(r=>(!f||r.hu.includes(f)||String(r.desc||'').includes(f)||String(r.mat||'').includes(f)||String(r.sapBatch||'').includes(f))&&(sv===''||(sv==='new'?isNewToday(r):r.st===sv))).sort((a,b)=>a.loc.localeCompare(b.loc)||a.pile-b.pile||a.hu.localeCompare(b.hu));
+  $('#mT').innerHTML=!S.stock.length?'<div class="empty">ยังไม่มีข้อมูล · นำเข้าไฟล์ Excel หรือให้พนักงานเริ่มยิง QR</div>':`<table class="stack"><thead><tr><th>กอง</th><th>HU Number</th><th>รายละเอียด</th><th>Material</th><th>อายุ</th><th class="num">แผ่น</th><th>สถานะ</th><th>เข้าทะเบียน</th></tr></thead><tbody>${L.slice(0,S.mLimit).map((r,i)=>`<tr style="animation-delay:${Math.min(i,15)*25}ms"><td>${esc(r.loc)}-${esc(r.pile)}</td><td class="mono">${esc(r.hu)}</td><td>${esc(r.desc)||'–'}<div style="font-size:13px;color:var(--mut)">${r.sapBatch?'Batch '+esc(r.sapBatch):''}</div></td><td>${esc(r.mat)||'–'}</td><td>${ageBadge(daysOf(r))}</td><td class="num"><b>${fmt(r.qty)}</b></td><td>${r.st==='A'?(isNewToday(r)?'<span class="badge s-new">ใหม่วันนี้</span>':'<span class="badge s-seen">อยู่ในกอง</span>'):`<span class="badge st-miss">ลบ ${thDate(r.rmAt)}</span><div style="font-size:12px;color:var(--mut)">${esc(r.reason)}</div>`}</td><td style="font-size:13px;color:var(--mut);white-space:nowrap">${thDate(r.addAt)}<br>${r.src==='excel'?'Excel':'ยิง QR'}</td></tr>`).join('')||'<tr><td colspan="8" class="empty">ไม่มีรายการตามตัวกรอง</td></tr>'}</tbody></table>${L.length>S.mLimit?`<button class="btn more" id="mMore">แสดงเพิ่ม (${fmt(S.mLimit)} จาก ${fmt(L.length)})</button>`:''}`;
   const mm=$('#mMore');if(mm)mm.onclick=()=>{S.mLimit+=100;renderReg()};
   renderLogDays();
 }
