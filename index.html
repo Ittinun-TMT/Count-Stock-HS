@@ -42,18 +42,18 @@ tbody tr{animation:rowIn .35s both}tbody tr:hover{background:var(--sf)}.mono{fon
 <style>
 .login{min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
 @media(max-width:820px){.login{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}}
-.lg-art{background:#fff;color:var(--ink);position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(28px,5vw,64px);border-right:1px solid var(--ln);
+.lg-art{background:#fff;color:var(--ink);position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(16px,3vw,32px);padding:clamp(28px,5vw,64px);border-right:1px solid var(--ln);
  background-image:linear-gradient(var(--sf2) 1px,transparent 1px),linear-gradient(90deg,var(--sf2) 1px,transparent 1px);background-size:32px 32px;background-position:-1px -1px}
 .lg-art::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.2),#fff 92%);pointer-events:none}
 .lg-art::after{content:"";position:absolute;right:-140px;top:-140px;width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--org) 22%,transparent),transparent 68%);animation:glow 7s ease-in-out infinite alternate;pointer-events:none}
 @media(max-width:820px){.lg-art{border-right:0;border-bottom:1px solid var(--ln)}}
 @keyframes glow{to{transform:translate(-80px,60px) scale(1.15)}}
-.lg-art svg.stackart{z-index:1;position:absolute;inset:6% 4% auto auto;width:min(70%,460px);height:auto}
+.lg-art svg.stackart{z-index:1;position:relative;display:block;width:min(100%,440px);height:auto;flex:none}
 .plate{animation:drop .9s cubic-bezier(.2,.9,.25,1.2) both}.plate:nth-child(2){animation-delay:.15s}.plate:nth-child(3){animation-delay:.3s}.plate:nth-child(4){animation-delay:.45s}.plate:nth-child(5){animation-delay:.6s}
 @keyframes drop{from{transform:translateY(-60px);opacity:0}}
 .beam{animation:beam 2.4s ease-in-out infinite alternate}@keyframes beam{to{transform:translateY(120px)}}
-.lg-art h1{font-size:clamp(34px,5vw,52px);position:relative;z-index:1;color:var(--navy)}.lg-art h1 span{color:var(--org)}.lg-art p{color:var(--mut);margin:10px 0 0;max-width:30em;position:relative;z-index:1}
-@media(max-width:820px){.lg-art{min-height:240px;padding-top:120px}.lg-art svg.stackart{width:58%;inset:16px 12px auto auto}}
+.lg-art h1{font-size:clamp(30px,5vw,52px);position:relative;z-index:1;color:var(--navy);text-align:center;white-space:nowrap}.lg-art h1 span{color:var(--org)}.lg-art p{color:var(--mut);margin:10px 0 0;max-width:30em;position:relative;z-index:1}
+@media(max-width:820px){.lg-art{padding:24px 20px 22px;gap:10px}.lg-art svg.stackart{width:min(62%,240px)}}
 .lg-side{display:grid;place-items:center;background:var(--sf);padding:clamp(24px,5vw,64px) max(5vw,16px)}
 .lg-card{width:min(440px,100%);display:grid;gap:14px;animation:fadeUp .5s both;background:#fff;border:1px solid var(--ln);border-radius:22px;padding:clamp(22px,4vw,36px);box-shadow:var(--shadow)}
 .lg-card h2{font-size:clamp(28px,4vw,36px)}.lg-card p{margin:0;color:var(--mut)}
@@ -73,7 +73,6 @@ tbody tr{animation:rowIn .35s both}tbody tr:hover{background:var(--sf)}.mono{fon
    <g transform="translate(250 20)"><rect width="110" height="110" rx="10" fill="none" stroke="#ff6a05" stroke-width="5" stroke-dasharray="34 42" stroke-dashoffset="17"/><rect class="beam" x="8" y="20" width="94" height="4" rx="2" fill="#ff6a05" opacity=".85"/></g>
   </svg>
   <h1>HS <span>Count</span> Stock</h1>
-  <p>ทะเบียนเหล็กแผ่นรายกอง · ยิง QR ตรวจของทุกวัน แล้วเทียบกับ SAP</p>
  </div>
  <div class="lg-side">
   <form class="lg-card" id="lgForm" autocomplete="off">
@@ -86,8 +85,6 @@ tbody tr{animation:rowIn .35s both}tbody tr:hover{background:var(--sf)}.mono{fon
     <p style="font-size:14px;margin-bottom:8px">โหมดทดลอง (ยังไม่เชื่อมฐานข้อมูล) · เลือกบทบาท</p>
     <div class="demo-row"><button type="button" class="btn" data-demo="1001">พนักงานนับ<br><small>G2 · หน้ายิงนับ</small></button><button type="button" class="btn" data-demo="2001">Office<br><small>G5 · ทะเบียน / SAP</small></button></div>
    </div>
-   <div class="conn"><span class="dot" id="connDot"></span><span id="connTxt"></span></div>
-   <button type="button" class="link" id="openConn">ตั้งค่าการเชื่อมต่อ (ผู้ดูแลระบบ)</button>
   </form>
  </div>
 </section>
@@ -124,7 +121,6 @@ main{padding-block:26px 80px}.view{display:none}.view.on{display:block;animation
   <div class="me">
    <div class="who"><b id="meName"></b><small><span class="lv" id="meLv"></span> <span id="meId"></span></small><div class="sync" id="sync"></div></div>
    <button class="ib" id="reload" title="โหลดข้อมูลล่าสุด" aria-label="โหลดข้อมูลล่าสุด">⟳</button>
-   <button class="ib" id="gear" title="ตั้งค่าการเชื่อมต่อ" aria-label="ตั้งค่าการเชื่อมต่อ" hidden>⚙</button>
    <button class="ib" id="logout">ออก</button>
   </div>
  </div>
@@ -306,7 +302,7 @@ dialog[open]{animation:pop .3s}dialog textarea{width:100%;height:220px;font:13px
 <script>
 {
 /* ============ ตั้งค่า (แก้ก่อนอัปโหลดขึ้น GitHub ได้) ============ */
-const CONFIG={API_URL:'https://script.google.com/macros/s/AKfycbz9YjuiX5Oa8HY8hs4au48XEEuXFZZi8Fw-qbfqh8CLe7BLWTIMMX1Pxd9In2Lr57ucyg/exec',API_KEY:''};   // ใส่ Web app URL (/exec) และ API Key ที่นี่ หรือใส่ผ่านปุ่ม "ตั้งค่าการเชื่อมต่อ" ในหน้า Login
+const CONFIG={API_URL:'https://script.google.com/macros/s/AKfycbz9YjuiX5Oa8HY8hs4au48XEEuXFZZi8Fw-qbfqh8CLe7BLWTIMMX1Pxd9In2Lr57ucyg/exec',API_KEY:'b73345aa4f6a'};   // Web app URL (/exec) + API Key · ถ้าสร้าง Key ใหม่หรือ Deploy URL ใหม่ ให้แก้ที่นี่แล้วอัปขึ้น GitHub
 const DEMO=[], SAP_DEMO=null;
 const DEMO_USERS=[{id:'1001',name:'พนักงานนับ (ทดลอง)',pos:'Inspector',dept:'HS&Plate',level:'G2'},{id:'2001',name:'Office (ทดลอง)',pos:'Warehouse Officer',dept:'HS&Plate',level:'G5'}];
 const OFFICE_MIN=4;
@@ -324,7 +320,7 @@ const lvNum=l=>{const m=/G\s*(\d)/i.exec(String(l||''));return m?+m[1]:-1};
 const roleOf=l=>lvNum(l)>=OFFICE_MIN?'office':'staff';
 const num=v=>{if(v==null||v==='')return null;const n=parseFloat(String(v).replace(/,/g,''));return isNaN(n)?null:n};
 
-let conn=store.get('hsc.conn',null)||{url:CONFIG.API_URL,key:CONFIG.API_KEY};
+const conn={url:CONFIG.API_URL,key:CONFIG.API_KEY};   // ใช้ค่าจาก CONFIG เท่านั้น (ไม่มีหน้าตั้งค่าให้พนักงาน)
 const online=()=>!!conn.url;
 const S={me:store.get('hsc.me',null),stock:[],log:[],checks:[],extra:[],settings:{locs:['B4'],reasons:['เบิกออก / ตัดใช้แล้ว','ส่งของ / ขายแล้ว','ยิงผิด / ซ้ำ','ไม่พบของ (ไม่ทราบสาเหตุ)']},
   pile:null,pend:null,files:[],sap:null,users:null,pending:0,mLimit:50,cLimit:50,view:null,loadedAt:0};
@@ -398,28 +394,25 @@ const active=()=>S.stock.filter(r=>r.st==='A');
 const isNewToday=r=>r.st==='A'&&ymd(r.addAt)===TODAY&&r.src!=='excel';
 
 /* ============ Login ============ */
-function connUI(){$('#connDot').classList.toggle('on',online());$('#connTxt').textContent=online()?'เชื่อมฐานข้อมูลแล้ว':'ยังไม่เชื่อมฐานข้อมูล (โหมดทดลอง)';$('#lgDemo').hidden=online()}
+function connUI(){$('#lgDemo').hidden=online()}
 $('#lgForm').addEventListener('submit',async e=>{e.preventDefault();const id=$('#lgId').value.replace(/\D/g,'');const err=$('#lgErr');err.textContent='';
   if(!id){err.textContent='กรุณาใส่รหัสพนักงาน';$('#lgId').focus();return}
   const b=$('#lgBtn');b.disabled=true;b.innerHTML='<span class="spinner"></span>กำลังตรวจสอบ';
   try{let u;if(online())u=await api('login',{emp:id});else{const us=store.get('hsc.users.v3',DEMO_USERS);u=us.find(x=>x.id===id);if(!u)throw new Error('ไม่พบรหัสพนักงาน '+id+' (โหมดทดลอง ใช้ 1001 หรือ 2001)')}
     enter(u)}
-  catch(x){err.textContent=x.code==='BAD_KEY'?'เครื่องนี้ยังไม่ได้ใส่ API Key · ให้ผู้ดูแลกด “ตั้งค่าการเชื่อมต่อ” ด้านล่าง':x.message;if(x.code==='BAD_KEY')setTimeout(connDialog,600);const f=$('#lgForm');f.classList.remove('err-shake');void f.offsetWidth;f.classList.add('err-shake');$('#lgId').select()}
+  catch(x){err.textContent=x.code==='BAD_KEY'||x.code==='BAD_RESPONSE'?'ระบบยังไม่พร้อมใช้งาน กรุณาแจ้ง Office':x.message;const f=$('#lgForm');f.classList.remove('err-shake');void f.offsetWidth;f.classList.add('err-shake');$('#lgId').select()}
   finally{b.disabled=false;b.textContent='เข้าสู่ระบบ'}});
 $$('[data-demo]').forEach(b=>b.onclick=()=>{$('#lgId').value=b.dataset.demo;$('#lgForm').requestSubmit()});
 function enter(u){S.me={id:u.id,name:u.name,pos:u.pos||'',dept:u.dept||'',level:u.level};store.set('hsc.me',S.me);$('#lgId').value='';
   $('#login').hidden=true;$('#app').hidden=false;
   $('#meName').textContent=u.name;$('#meLv').textContent=u.level;$('#meId').textContent=u.id;
-  const off=isOffice();$('#tabs').hidden=!off;$('#gear').hidden=!off;$('#demoX').hidden=online()||!DEMO.length;$('#resetAll').hidden=online();
+  const off=isOffice();$('#tabs').hidden=!off;$('#demoX').hidden=online()||!DEMO.length;$('#resetAll').hidden=online();
   $('#roleTxt').textContent=off?'Office · ทะเบียน · เทียบ SAP · พนักงาน':'หน้ายิงนับ · '+(u.pos||'พนักงาน');
   syncState();load().then(()=>show(off?(location.hash.slice(1)||'merge'):'scan'))}
 function logout(){S.me=null;store.del('hsc.me');S.sap=null;S.users=null;$('#app').hidden=true;$('#login').hidden=false;connUI();history.replaceState(null,'',location.pathname);setTimeout(()=>$('#lgId').focus(),50)}
 $('#logout').onclick=()=>{if(S.pending){toast('รอบันทึกให้เสร็จก่อน');return}logout()};
 $('#reload').onclick=()=>{S.sap=null;load().then(()=>{if(S.view==='compare')renderCompare(true);if(S.view==='users')renderUsers(true)})};
-function connDialog(){dialog('ตั้งค่าการเชื่อมต่อฐานข้อมูล',`<div style="display:grid;gap:10px"><label class="f">Web app URL (ลงท้าย /exec)<input id="cUrl" value="${esc(conn.url)}" placeholder="https://script.google.com/macros/s/.../exec"></label><label class="f">API Key (เมนู HS Count › แสดง API Key)<input id="cKey" value="${esc(conn.key)}"></label><div id="cMsg" style="font-size:14px;color:var(--mut)">เว้น URL ว่างไว้ = โหมดทดลอง เก็บข้อมูลในเครื่องนี้</div></div>`,
-  [['ยกเลิก'],['ทดสอบ','',async()=>{const o=conn;conn={url:$('#cUrl').value.trim(),key:$('#cKey').value.trim()};try{const d=await api('ping');$('#cMsg').innerHTML='<b style="color:var(--ok)">เชื่อมต่อได้</b> · ไฟล์ '+esc(d.sheet)}catch(e){$('#cMsg').innerHTML='<b style="color:var(--bad)">'+esc(e.message)+'</b>'}conn=o;return false}],
-   ['บันทึก','pri',()=>{conn={url:$('#cUrl').value.trim(),key:$('#cKey').value.trim()};store.set('hsc.conn',conn);connUI();toast('บันทึกการเชื่อมต่อแล้ว');if(S.me)logout()}]])}
-$('#openConn').onclick=connDialog;$('#gear').onclick=connDialog;
+
 
 /* ============ Tabs ============ */
 function show(v){
